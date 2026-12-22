@@ -49,17 +49,17 @@ export const CountyLegend = () => (
                     <defs></defs>
                     <path
                       fill='rgb(130, 130, 130)'
-                      fill-opacity={0}
+                      fillOpacity={0}
                       stroke='rgb(130, 130, 130)'
-                      stroke-opacity={1}
-                      stroke-width='1.3333333333333333'
-                      stroke-linecap='butt'
-                      stroke-linejoin='miter'
-                      stroke-miterlimit={4}
+                      strokeOpacity={1}
+                      strokeWidth='1.3333333333333333'
+                      strokeLinecap='butt'
+                      strokeLinejoin='miter'
+                      strokeMiterlimit={4}
                       path='M -10,-10 L 10,0 L 10,10 L -10,10 L -10,-10 Z'
                       d='M-10-10L 10 0L 10 10L-10 10L-10-10Z'
-                      fill-rule='evenodd'
-                      stroke-dasharray='none'
+                      fillRule='evenodd'
+                      strokeDasharray='none'
                       data-dojo-gfx-stroke-style='solid'
                       transform='matrix(1.00000000,0.00000000,0.00000000,1.00000000,15.00000000,15.00000000)'
                     ></path>

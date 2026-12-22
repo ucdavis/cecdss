@@ -7,13 +7,14 @@ import {
 } from '@ucdavis/tea/utility';
 import 'esri-leaflet-renderers';
 import { Feature, FeatureCollection } from 'geojson';
-import { LatLngBoundsExpression } from 'leaflet';
-import { createRef, useEffect, useState } from 'react';
-import { DynamicMapLayer, FeatureLayer } from 'react-esri-leaflet';
+import { divIcon, LatLng, LatLngBoundsExpression, marker } from 'leaflet';
+import { createRef, useEffect, useMemo, useState } from 'react';
+import { FeatureLayer } from 'react-esri-leaflet';
 import ReactGA from 'react-ga4';
 import {
   LayersControl,
   MapContainer,
+  Pane,
   ScaleControl,
   TileLayer,
   useMapEvents
@@ -54,10 +55,10 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useParams } from 'react-router-dom';
 import styled from 'styled-components';
 import {
-  ATTRIBUTION,
   DEFAULT_TRANSMISSION_VAL,
-  MAP_BOX_TILES,
-  MAP_BOX_TILES_SATELLITE
+  USGS_ATTRIBUTION,
+  USGS_IMAGERY,
+  USGS_TOPO
 } from '../../../../Resources/Constants';
 import Loader from '../../../../Shared/Loader';
 import { trackEvent } from '../../../Utils/gaAnalytics';
@@ -67,7 +68,6 @@ import { checkFrcsValidity, checkTeaValidity } from '../Inputs/validation';
 import { ResultsContainer } from '../Results/ResultsContainer';
 import { serviceUrl } from '../Utils/config';
 import { convertGeoJSON } from '../Utils/util';
-import { ClusterTransportationMoveInLayer } from './ClusterTransportationMoveInLayer';
 import { ClusterTransportationRoutesLayer } from './ClusterTransportationRoutesLayer';
 import { CustomMarker } from './CustomMarker';
 import { ErrorGeoJsonLayers } from './ErrorGeoJsonLayers';
@@ -90,6 +90,20 @@ interface ProcessingErrorModalProps {
 }
 
 const { BaseLayer } = LayersControl;
+
+// Both services stop at level 16. Enlarge those tiles for closer views.
+const USGS_MAX_NATIVE_ZOOM = 16;
+
+// Keep the basemap visible under CAL FIRE's otherwise opaque polygon fills.
+const polygonStyle = () => ({ fillOpacity: 0.55, weight: 0.5 });
+const calFireLayers = 'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services';
+// State and local zones are published separately in CAL FIRE's public viewer.
+const fireZones = ['FHSZSRA_23_3', 'FHSALRA25_v1_All'];
+
+// The Esri square symbol crashes when Leaflet redraws a sawmill after a pan.
+const sawmillIcon = divIcon({ className: 'sawmill-marker', iconSize: [13, 13] });
+const sawmillMarker = (_feature: Feature, position: LatLng) =>
+  marker(position, { icon: sawmillIcon, title: 'Sawmill' });
 
 const MapClickHandler = ({
   setBiomassCoordinates,
@@ -609,7 +623,7 @@ export const MapContainerComponent = () => {
     height: window.innerHeight
   };
 
-  const allResultsSelected = selectedYearIndex === years.length;
+  const selectedYear = yearlyResults[selectedYearIndex];
 
   useEffect(() => {
     const fetchOriginalUrl = async () => {
@@ -662,10 +676,13 @@ export const MapContainerComponent = () => {
     };
   }, [loading]);
 
-  const mapLayerHandler = {
-    loading: () => setMapLayerLoading(true),
-    load: () => setMapLayerLoading(false)
-  };
+  const mapLayerHandler = useMemo(
+    () => ({
+      loading: () => setMapLayerLoading(true),
+      load: () => setMapLayerLoading(false)
+    }),
+    []
+  );
 
   if (isLoading) {
     return (
@@ -719,7 +736,7 @@ export const MapContainerComponent = () => {
               toggleMoveInGeoJson(h => !h);
             }}
             active={showMoveInGeoJson}
-            disabled={allResultsSelected}
+            disabled={!selectedYear}
             title='Show Move-In Geometry in selected year'
             color='primary'
             className='flex items-center justify-between gap-x-2 w-full px-2 text-14p'
@@ -732,7 +749,7 @@ export const MapContainerComponent = () => {
               toggleTransportationGeoJson(h => !h);
             }}
             active={showTransportationGeoJson}
-            disabled={allResultsSelected}
+            disabled={!selectedYear}
             title='Show Transportation Geometry in selected year'
             color='primary'
             className='flex items-center justify-between gap-x-2 w-full px-2 text-14p'
@@ -864,17 +881,21 @@ export const MapContainerComponent = () => {
         />
         <ScaleControl />
         <LayersControl position='bottomleft'>
-          <BaseLayer checked name='Outdoors'>
-            <TileLayer attribution={ATTRIBUTION} url={MAP_BOX_TILES} />
-          </BaseLayer>
-          <BaseLayer name='Satellite'>
+          <BaseLayer checked name='USGS Topo'>
             <TileLayer
-              attribution={ATTRIBUTION}
-              url={MAP_BOX_TILES_SATELLITE}
+              attribution={USGS_ATTRIBUTION}
+              url={USGS_TOPO}
+              maxNativeZoom={USGS_MAX_NATIVE_ZOOM}
+            />
+          </BaseLayer>
+          <BaseLayer name='USGS Aerial Imagery'>
+            <TileLayer
+              attribution={`USDA, ${USGS_ATTRIBUTION}`}
+              url={USGS_IMAGERY}
+              maxNativeZoom={USGS_MAX_NATIVE_ZOOM}
             />
           </BaseLayer>
         </LayersControl>
-        <TileLayer attribution={ATTRIBUTION} url={MAP_BOX_TILES} />
         <NominatimSearchControl
           setFacilityCoordinates={setFacilityCoordinates}
         />
@@ -898,55 +919,62 @@ export const MapContainerComponent = () => {
             eventHandlers={mapLayerHandler}
           />
         )}
-        {externalLayers.includes('county') && (
-          <FeatureLayer
-            url={
-              'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_County_Boundaries/FeatureServer/0'
-            }
-            eventHandlers={mapLayerHandler}
-          />
-        )}
-        {externalLayers.includes('urbanCities') && (
-          <FeatureLayer
-            url={
-              'https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/USA_Urban_Areas/FeatureServer/3'
-            }
-            eventHandlers={mapLayerHandler}
-          />
-        )}
-        {externalLayers.includes('airDistricts') && (
-          <FeatureLayer
-            url={
-              'https://services.arcgis.com/jDGuO8tYggdCCnUJ/ArcGIS/rest/services/California_Air_Districts/FeatureServer/0'
-            }
-            eventHandlers={mapLayerHandler}
-          />
-        )}
-        {externalLayers.includes('ownership') && (
-          <DynamicMapLayer
-            url={
-              'https://egis.fire.ca.gov/arcgis/rest/services/FRAP/ownership/MapServer'
-            }
-            eventHandlers={mapLayerHandler}
-          />
-        )}
-        {externalLayers.includes('fire') && (
-          <FeatureLayer
-            url={
-              'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZ_SRA_LRA_Combined/FeatureServer/0'
-            }
-            opacity={0.7}
-            eventHandlers={mapLayerHandler}
-          />
-        )}
-        {externalLayers.includes('dataBoundary') && (
-          <FeatureLayer
-            url={
-              'https://services9.arcgis.com/mt4kvYhNXSa5AqLG/ArcGIS/rest/services/FL_Sierra/FeatureServer/0'
-            }
-            eventHandlers={mapLayerHandler}
-          />
-        )}
+        {/* Keep boundaries below clickable clusters, even when enabled later. */}
+        <Pane name='boundaries' style={{ zIndex: 350 }}>
+          {externalLayers.includes('county') && (
+            <FeatureLayer
+              url={
+                'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_County_Boundaries/FeatureServer/0'
+              }
+              eventHandlers={mapLayerHandler}
+            />
+          )}
+          {externalLayers.includes('urbanCities') && (
+            <FeatureLayer
+              url={
+                'https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/USA_Census_Urban_Areas/FeatureServer/0'
+              }
+              eventHandlers={mapLayerHandler}
+            />
+          )}
+          {externalLayers.includes('airDistricts') && (
+            <FeatureLayer
+              url={
+                'https://services.arcgis.com/jDGuO8tYggdCCnUJ/ArcGIS/rest/services/California_Air_Districts/FeatureServer/0'
+              }
+              eventHandlers={mapLayerHandler}
+            />
+          )}
+          {externalLayers.includes('ownership') && (
+            <FeatureLayer
+              url={`${calFireLayers}/Public_Land_Ownership_view/FeatureServer/0`}
+              style={polygonStyle}
+              simplifyFactor={0.5}
+              fetchAllFeatures
+              eventHandlers={mapLayerHandler}
+            />
+          )}
+          {externalLayers.includes('fire') &&
+            fireZones.map(service => (
+              <FeatureLayer
+                key={service}
+                url={`${calFireLayers}/${service}/FeatureServer/0`}
+                where='FHSZ IN (1, 2, 3)'
+                style={polygonStyle}
+                simplifyFactor={0.5}
+                fetchAllFeatures
+                eventHandlers={mapLayerHandler}
+              />
+            ))}
+          {externalLayers.includes('dataBoundary') && (
+            <FeatureLayer
+              url={
+                'https://services9.arcgis.com/mt4kvYhNXSa5AqLG/ArcGIS/rest/services/FL_Sierra/FeatureServer/0'
+              }
+              eventHandlers={mapLayerHandler}
+            />
+          )}
+        </Pane>
         {externalLayers.includes('feedstockBiomassCompetition') && (
           <FeatureLayer
             url={
@@ -960,16 +988,19 @@ export const MapContainerComponent = () => {
             url={
               'https://services9.arcgis.com/mt4kvYhNXSa5AqLG/arcgis/rest/services/Task_5_Basic_Feedstock_Competition/FeatureServer/0'
             }
+            ignoreRenderer
+            pointToLayer={sawmillMarker}
+            eventHandlers={mapLayerHandler}
           />
         )}
         {yearlyResults.length > 0 && (
           <>
-            {showMoveInGeoJson && (
-              <ClusterTransportationMoveInLayer
+            {showMoveInGeoJson && selectedYear && (
+              <ClusterTransportationRoutesLayer
+                key={`moveIn-${selectedYear.year}`}
+                kind='moveIn'
                 facilityCoordinates={facilityCoordinates}
-                years={years}
-                yearlyResults={yearlyResults}
-                selectedYearIndex={selectedYearIndex}
+                result={selectedYear}
               />
             )}
             {showGeoJson && (
@@ -980,12 +1011,12 @@ export const MapContainerComponent = () => {
               />
             )}
 
-            {showTransportationGeoJson && (
+            {showTransportationGeoJson && selectedYear && (
               <ClusterTransportationRoutesLayer
+                key={`transportation-${selectedYear.year}`}
+                kind='transportation'
                 facilityCoordinates={facilityCoordinates}
-                years={years}
-                yearlyResults={yearlyResults}
-                selectedYearIndex={selectedYearIndex}
+                result={selectedYear}
               />
             )}
             {showErrorGeoJson && (

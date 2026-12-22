@@ -34,12 +34,12 @@ export const SubstationLayer = ({ mapLayerHandler }: SubstationLayerProps) => {
 
   return (
     <>
-      {data.features.map((feature: Feature) => {
+      {data.features.map((feature: Feature, index) => {
         if (feature.geometry.type === 'Point') {
           const coordinates = (feature.geometry as Point).coordinates;
           return (
             <CircleMarker
-              key={feature.properties?.id || Math.random()}
+              key={feature.id ?? feature.properties?.id ?? index}
               center={[coordinates[1], coordinates[0]]}
               radius={6}
               pathOptions={{

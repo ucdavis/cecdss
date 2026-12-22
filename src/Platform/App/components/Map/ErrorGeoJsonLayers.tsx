@@ -42,7 +42,7 @@ export const ErrorGeoJsonLayers = (props: Props) => {
         />
       );
     } else {
-      return <></>;
+      return null;
     }
   });
   return <>{dataLayers}</>;

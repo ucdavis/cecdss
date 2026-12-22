@@ -54,10 +54,10 @@ export const ExternalLayerLegend = (props: Props) => {
           {props.layers.includes('airDistricts') && <AirDistrictsLegend />}
           {props.layers.includes('dataBoundary') && <BiomassBoundaryLegend />}
           {props.layers.includes('feedstockBiomassCompetition') && (
-            <FeedstockBiomassCompetitionLegend />
+            <FeedstockBiomassCompetitionLegend kind='biomass' />
           )}
           {props.layers.includes('feedstockWoodProcessingCompetition') && (
-            <FeedstockBiomassCompetitionLegend />
+            <FeedstockBiomassCompetitionLegend kind='sawmill' />
           )}
         </div>
       </Collapse>

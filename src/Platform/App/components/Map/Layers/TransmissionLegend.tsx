@@ -38,7 +38,7 @@ export const TransmissionLegend = () => (
               <table width='95%'>
                 <tbody>
                   <tr>
-                    <td align='left'>kV (Sort)</td>
+                    <td align='left'>Voltage</td>
                   </tr>
                 </tbody>
               </table>
@@ -66,7 +66,7 @@ export const TransmissionLegend = () => (
                   <path
                     fill='none'
                     fillOpacity={0}
-                    stroke='rgb(189, 0, 38)'
+                    stroke='rgb(243, 112, 33)'
                     strokeOpacity={1}
                     strokeWidth={8}
                     strokeLinecap='butt'
@@ -103,7 +103,7 @@ export const TransmissionLegend = () => (
                   <path
                     fill='none'
                     fillOpacity={0}
-                    stroke='rgb(240, 59, 32)'
+                    stroke='rgb(243, 112, 33)'
                     strokeOpacity={1}
                     strokeWidth='5.333333333333333'
                     strokeLinecap='butt'
@@ -140,7 +140,7 @@ export const TransmissionLegend = () => (
                   <path
                     fill='none'
                     fillOpacity={0}
-                    stroke='rgb(253, 141, 60)'
+                    stroke='rgb(246, 147, 85)'
                     strokeOpacity={1}
                     strokeWidth='2.6666666666666665'
                     strokeLinecap='butt'
@@ -177,7 +177,7 @@ export const TransmissionLegend = () => (
                   <path
                     fill='none'
                     fillOpacity={0}
-                    stroke='rgb(254, 204, 92)'
+                    stroke='rgb(246, 147, 85)'
                     strokeOpacity={1}
                     strokeWidth='1.3333333333333333'
                     strokeLinecap='butt'
