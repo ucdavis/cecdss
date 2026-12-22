@@ -11,7 +11,7 @@ export const OwnershipLegend = () => (
         <tr>
           <td align='left'>
             <span className='esriLegendServiceLabel'>
-              Ownership - Land Ownership
+              Public Land Ownership
             </span>
           </td>
         </tr>

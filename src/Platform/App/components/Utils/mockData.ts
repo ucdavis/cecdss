@@ -539,33 +539,47 @@ export const fakeYearlyResult: YearlyResult = {
   },
   lcaResults: {
     lifeCycleEmissions: {
-      CO2: 1.5078754178268505,
-      CH4: 0.4940711367282557,
-      N2O: 0.06618964889893827,
-      CO: 4.780005904832795,
-      NOx: 0.9343685475515715,
-      PM10: 2.814142716006168,
-      PM25: 1.976131298106241,
-      SOx: 0.6540926393707912,
-      VOC: 0.13601772051157965,
-      CI: 1.5478870713629864
+      CO2: 1.8482525733174584,
+      CH4: 1.2836949590678208,
+      N2O: 0.08334068701029308,
+      CO: 3.0877724726468587,
+      NOx: 1.4483754962422681,
+      PM10: 1.5466084192401843,
+      PM25: 0.3725137973474971,
+      SOx: 0.5546251412001789,
+      VOC: 0.2822289160605984,
+      CI: 1.9145805314878643
     },
     lifeCycleImpacts: {
-      global_warming_air: 1.5399517116169406,
-      acidification_air: 0.0013081506226568914,
-      hh_particulate_air: 0.0026255782497927446,
-      eutrophication_air: 0.00004138318297105911,
-      // @ts-ignore
-      eutrophication_water: 0.000271921707205593,
-      smog_air: 0.023928362416185765
+      global_warming_air: 1.9088487041472209,
+      acidification_air: 0.0015684879885697665,
+      hh_particulate_air: 0.00036384139457312786,
+      eutrophication_air: 6.414855072857006e-05,
+      smog_air: 0.036100635749783075
+    },
+    lifeStageCO2: {
+      harvest: 0.03309312996617696,
+      transport: 0.00848884283172535,
+      conversion: 1.589531927,
+      construction: 0.21325372679200683,
+      equipment: 0.0038849467275494675
+    },
+    lifeStageGWP: {
+      harvest: 0.03396445331630584,
+      transport: 0.008790605763762333,
+      conversion: 1.6244898467899997,
+      construction: 0.23727494555435125,
+      equipment: 0.004328852722801476
     },
     inputs: {
       technology: 'GPO',
-      // @ts-ignore
-      diesel: 0.0007251996429779244,
+      harvestDiesel: 0.005513351475839063,
+      unloadDiesel: 0.00017771117151826483,
       gasoline: 0,
       jetfuel: 0,
-      distance: 0.0004919245578505359
+      distance: 0.004472705037671229,
+      construction: 0.00038135501929901074,
+      equipment: 6.937404870624049e-06
     }
   }
 };

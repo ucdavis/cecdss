@@ -234,6 +234,25 @@
   color: #fff !important;
 }
 
+.route-status {
+  position: absolute;
+  left: 40%;
+  transform: translateX(-50%);
+  z-index: 800;
+  background: white;
+  color: var(--primary-color);
+  padding: 8px 12px;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px #0003;
+  pointer-events: none;
+}
+
+.sawmill-marker {
+  background: #e60000;
+  border: 1px solid #000;
+  box-shadow: 0 0 0 1px #fff;
+}
+
 .leaflet-div-icon {
   background: transparent;
   border: none;

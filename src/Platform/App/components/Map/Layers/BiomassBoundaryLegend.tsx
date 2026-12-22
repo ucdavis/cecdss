@@ -22,17 +22,17 @@ export const BiomassBoundaryLegend = () => (
                 <defs></defs>
                 <path
                   fill='rgb(76, 129, 205)'
-                  fill-opacity='0.7490196078431373'
+                  fillOpacity='0.7490196078431373'
                   stroke='rgb(0, 0, 0)'
-                  stroke-opacity='1'
-                  stroke-width='1'
-                  stroke-linecap='butt'
-                  stroke-linejoin='miter'
-                  stroke-miterlimit='4'
+                  strokeOpacity='1'
+                  strokeWidth='1'
+                  strokeLinecap='butt'
+                  strokeLinejoin='miter'
+                  strokeMiterlimit='4'
                   path='M -10,-10 L 10,0 L 10,10 L -10,10 L -10,-10 Z'
                   d='M-10-10L 10 0L 10 10L-10 10L-10-10Z'
-                  fill-rule='evenodd'
-                  stroke-dasharray='none'
+                  fillRule='evenodd'
+                  strokeDasharray='none'
                   transform='matrix(1.00000000,0.00000000,0.00000000,1.00000000,15.00000000,15.00000000)'
                 ></path>
               </svg>
